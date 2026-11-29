@@ -53,7 +53,10 @@ details{border-bottom:1px solid var(--ln);padding:11px 0}summary{font-weight:600
 .sty{border:1.5px solid var(--ln,#e9e1f5);border-radius:14px;padding:10px 14px;margin:0 0 14px;background:#fcfaff}
 .sty summary{font-weight:700;cursor:pointer;color:var(--p,#7c3aed)}
 .sbody{margin-top:12px;display:grid;gap:10px}.sg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.sty input[type=file]{padding:8px;font-size:13px}.sx{border:0;background:#eee;border-radius:8px;padding:2px 8px;margin-top:4px;cursor:pointer;font-size:12px}
+.pb{border:1.5px dashed var(--ln,#e9e1f5);border-radius:12px;padding:10px;background:#fff}
+.pr{display:flex;gap:8px;align-items:center}.sty input[type=file]{padding:8px;font-size:13px}.sx{border:0;background:#eee;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:12px}
+.sty label.chk{display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;margin:8px 0 0;color:#4d4163}.sty .chk input{width:auto}
+.rs{align-items:center;gap:8px;font-size:12px;margin-top:6px;color:#7a6b8f}.rs input{width:100%;padding:0}
 .snote{font-size:12px;color:#7a6b8f}
 .sw{display:flex;flex-wrap:wrap;gap:8px}.sw button{width:38px;height:38px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #d6cfe6;cursor:pointer;font-weight:700}
 .sc{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sc label{margin:0}.sc input[type=color]{width:46px;height:36px;padding:2px;border-radius:8px}
@@ -88,7 +91,7 @@ details{border-bottom:1px solid var(--ln);padding:11px 0}summary{font-weight:600
 
 <div class="card"><h2>About this tool</h2><p>Pick wedding or anniversary, add the couple’s name and yours, and get a warm or short wish on a card image. Edit the text freely and share it on WhatsApp.</p>
  <h2 style="margin-top:14px">How to use</h2>
- <ol><li>Choose the occasion (and a style, if shown).</li><li>Type the name of the person and your own name. Both are optional.</li><li>Pick English, मराठी, हिन्दी or తెలుగు from the language menu at the top.</li><li>Optional: open <b>Style &amp; photos</b> to add your photo and the receiver’s photo, change colours, and add flowers, cake, hearts or stars.</li><li>Edit the wish text if you like. The card updates as you type.</li><li>Tap <b>Share image</b> or <b>Download image</b>, then send it on WhatsApp. Use <b>New closing line</b> for a different ending.</li></ol></div>
+ <ol><li>Choose the occasion (and a style, if shown).</li><li>Type the name of the person and your own name. Both are optional.</li><li>Pick English, मराठी, हिन्दी or తెలుగు from the language menu at the top.</li><li>Optional: open <b>Style &amp; photos</b> to add a big photo of the receiver and a small photo of yourself (bottom right), remove the photo background, change colours, and add flowers, cake, hearts or stars.</li><li>Edit the wish text if you like. The card updates as you type.</li><li>Tap <b>Share image</b> or <b>Download image</b>, then send it on WhatsApp. Use <b>New closing line</b> for a different ending.</li></ol></div>
 
 <div class="card"><h2>Frequently asked questions</h2>
  <details open><summary>Is this wishes generator free?</summary><p>Yes. It is free, with no signup. The card carries only a small toolvala.in line at the bottom.</p></details>
@@ -156,15 +159,17 @@ function draw(){
  styDeco(x,W,W);
  x.strokeStyle='rgba(255,255,255,.75)';x.lineWidth=5;rr(x,34,34,W-68,W-68,40);x.stroke();
  x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#fff';
- let top=250;const nb=STY.A||STY.B?styPhotos(x,W,245,112,$('from').value.trim(),$('to').value.trim(),o.e):0;
- if(nb)top=nb+20;else{x.font='120px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.fillText(o.e,W/2,200)}
+ let top=250;
+ if(STY.B)top=styBig(x,W,STY.cutB?300:288,STY.cutB?200:182)+10;
+ else{x.font='120px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.fillText(o.e,W/2,200)}
  const text=$('msg').value.trim()||' ',mw=W-210,avail=Math.min(640,930-top);let s=54,lines,lh;
- for(;s>=26;s-=2){x.font=styFont(s,600);lines=wrapT(x,text,mw);lh=s*1.5;if(lines.length*lh<=avail)break}
+ for(;s>=24;s-=2){x.font=styFont(s,600);lines=wrapT(x,text,mw);lh=s*1.5;if(lines.length*lh<=avail)break}
  const th=lines.length*lh,y0=top+(avail-th)/2;
  if(card||glass){x.fillStyle=card?'rgba(255,255,255,.93)':'rgba(255,255,255,.16)';rr(x,70,y0-30,W-140,th+60,34);x.fill();if(glass){x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=3;x.stroke()}}
  x.fillStyle=card?'#2a1f3d':'#fff';if(!card){x.shadowColor='rgba(0,0,0,.28)';x.shadowBlur=8}
  x.font=styFont(s,600);lines.forEach((l,i)=>x.fillText(l,W/2,y0+(i+1)*lh-lh*.3));x.shadowBlur=0;
  x.font='500 26px Poppins,sans-serif';x.fillStyle='rgba(255,255,255,.9)';x.fillText('toolvala.in',W/2,W-66);
+ styWish(x,W,W,52);
 }
 function save(h,n){const a=document.createElement('a');a.href=h;a.download=n;document.body.appendChild(a);a.click();a.remove()}
 function dl(){save($('cv').toDataURL('image/jpeg',.92),'wishes-card.jpg')}
@@ -178,38 +183,60 @@ $('bWa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent($('ms
 labels();
 // ===== style + photos (shared) =====
 const SU={
-en:{sec:'🎨 Style & photos',p1:'Your photo (optional)',p2:'Receiver photo (optional)',note:'Photos stay on your device and are not uploaded.',col:'Colors',cust:'Custom colors',deco:'Decoration',lay:'Layout',fnt:'Font style',auto:'Auto',
+en:{sec:'🎨 Style & photos',p1:'Receiver photo (big, optional)',p2:'Your photo (small, bottom right, optional)',note:'Photos stay on your device and are not uploaded.',rm:'✂ Remove background',rs:'Strength',rmn:'Background remover works best on plain backgrounds.',col:'Colors',cust:'Custom colors',deco:'Decoration',lay:'Layout',fnt:'Font style',auto:'Auto',
  decos:['None','🌸 Flowers','🎂 Cake & party','💖 Hearts','✨ Stars','🍃 Leaves','🪔 Diyas'],lays:['Classic','White card','Glass'],fnts:['Elegant','Modern']},
-mr:{sec:'🎨 स्टाइल आणि फोटो',p1:'तुमचा फोटो (ऐच्छिक)',p2:'ज्यांना पाठवायचे त्यांचा फोटो (ऐच्छिक)',note:'फोटो तुमच्या डिव्हाइसवरच राहतात, अपलोड होत नाहीत.',col:'रंग',cust:'स्वतःचे रंग',deco:'सजावट',lay:'मांडणी',fnt:'फॉन्ट शैली',auto:'स्वयं',
+mr:{sec:'🎨 स्टाइल आणि फोटो',p1:'ज्यांना पाठवायचे त्यांचा फोटो (मोठा, ऐच्छिक)',p2:'तुमचा फोटो (लहान, खाली उजवीकडे, ऐच्छिक)',note:'फोटो तुमच्या डिव्हाइसवरच राहतात, अपलोड होत नाहीत.',rm:'✂ बॅकग्राउंड काढा',rs:'तीव्रता',rmn:'बॅकग्राउंड रिमूव्हर साध्या बॅकग्राउंडवर उत्तम चालतो.',col:'रंग',cust:'स्वतःचे रंग',deco:'सजावट',lay:'मांडणी',fnt:'फॉन्ट शैली',auto:'स्वयं',
  decos:['काही नाही','🌸 फुले','🎂 केक आणि पार्टी','💖 हृदये','✨ तारे','🍃 पाने','🪔 दिवे'],lays:['क्लासिक','पांढरे कार्ड','ग्लास'],fnts:['सुबक','आधुनिक']},
-hi:{sec:'🎨 स्टाइल और फोटो',p1:'आपकी फोटो (वैकल्पिक)',p2:'पाने वाले की फोटो (वैकल्पिक)',note:'फोटो आपके डिवाइस पर ही रहती हैं, अपलोड नहीं होतीं।',col:'रंग',cust:'अपने रंग',deco:'सजावट',lay:'लेआउट',fnt:'फॉन्ट शैली',auto:'ऑटो',
+hi:{sec:'🎨 स्टाइल और फोटो',p1:'पाने वाले की फोटो (बड़ी, वैकल्पिक)',p2:'आपकी फोटो (छोटी, नीचे दाएं, वैकल्पिक)',note:'फोटो आपके डिवाइस पर ही रहती हैं, अपलोड नहीं होतीं।',rm:'✂ बैकग्राउंड हटाएं',rs:'तीव्रता',rmn:'बैकग्राउंड रिमूवर सादे बैकग्राउंड पर सबसे अच्छा काम करता है।',col:'रंग',cust:'अपने रंग',deco:'सजावट',lay:'लेआउट',fnt:'फॉन्ट शैली',auto:'ऑटो',
  decos:['कोई नहीं','🌸 फूल','🎂 केक और पार्टी','💖 दिल','✨ सितारे','🍃 पत्ते','🪔 दीये'],lays:['क्लासिक','सफेद कार्ड','ग्लास'],fnts:['सुंदर','आधुनिक']},
-te:{sec:'🎨 స్టైల్ & ఫోటోలు',p1:'మీ ఫోటో (ఐచ్ఛికం)',p2:'స్వీకర్త ఫోటో (ఐచ్ఛికం)',note:'ఫోటోలు మీ పరికరంలోనే ఉంటాయి, అప్‌లోడ్ కావు.',col:'రంగులు',cust:'మీ రంగులు',deco:'అలంకరణ',lay:'లేఅవుట్',fnt:'ఫాంట్ శైలి',auto:'ఆటో',
+te:{sec:'🎨 స్టైల్ & ఫోటోలు',p1:'స్వీకర్త ఫోటో (పెద్దది, ఐచ్ఛికం)',p2:'మీ ఫోటో (చిన్నది, కింద కుడివైపు, ఐచ్ఛికం)',note:'ఫోటోలు మీ పరికరంలోనే ఉంటాయి, అప్‌లోడ్ కావు.',rm:'✂ బ్యాక్‌గ్రౌండ్ తొలగించు',rs:'తీవ్రత',rmn:'సాదా బ్యాక్‌గ్రౌండ్‌పై బాగా పనిచేస్తుంది.',col:'రంగులు',cust:'మీ రంగులు',deco:'అలంకరణ',lay:'లేఅవుట్',fnt:'ఫాంట్ శైలి',auto:'ఆటో',
  decos:['ఏదీ వద్దు','🌸 పువ్వులు','🎂 కేక్ & పార్టీ','💖 హృదయాలు','✨ నక్షత్రాలు','🍃 ఆకులు','🪔 దీపాలు'],lays:['క్లాసిక్','తెల్ల కార్డ్','గ్లాస్'],fnts:['సొగసైన','ఆధునిక']}};
 const DK=['none','flowers','party','hearts','stars','leaves','diya'],LK=['classic','card','glass'],FK=['elegant','modern'];
 const DECO={flowers:['🌸','🌼','🌺','🌷'],party:['🎂','🎈','🎉','🧁'],hearts:['💖','💕','❤️','💗'],stars:['✨','⭐','🌟','✨'],leaves:['🍃','🌿','🍀','🌱'],diya:['🪔','✨','🪔','🌟']};
 const PAL=[null,['#f97316','#db2777'],['#0ea5e9','#1e3a8a'],['#fb7185','#be123c'],['#16a34a','#065f46'],['#7c3aed','#312e81'],['#f59e0b','#b45309'],['#1e1b4b','#4c1d95'],['#2dd4bf','#0ea5e9']];
-const STY={pal:0,custom:false,c1:'#7c3aed',c2:'#db2777',deco:'none',lay:'classic',fnt:'elegant',A:null,B:null,redraw:function(){}};
+// A = wisher (small, footer right), B = receiver (big)
+const STY={pal:0,custom:false,c1:'#7c3aed',c2:'#db2777',deco:'none',lay:'classic',fnt:'elegant',A:null,B:null,srcA:null,srcB:null,rmA:false,rmB:false,tA:45,tB:45,cutA:false,cutB:false,redraw:function(){}};
 const DP=[[110,100,-.3],[300,70,.2],[520,92,-.1],[760,70,.3],[970,105,.25],[62,360,-.2],[1020,380,.3],[60,660,.2],[1022,690,-.25],[75,930,.3],[120,1000,-.2],[300,1030,.15],[790,1030,-.1],[960,1000,.3]];
 function styCols(def){return STY.custom?[STY.c1,STY.c2]:(STY.pal?PAL[STY.pal]:def)}
 function styFont(s,w){return (w||600)+' '+s+'px '+(STY.fnt==='modern'?"'Poppins','Noto Serif Devanagari','Noto Serif Telugu',sans-serif":"'Playfair Display','Noto Serif Devanagari','Noto Serif Telugu',serif")}
 function styDeco(x,W,H){const set=DECO[STY.deco];if(!set)return;x.save();x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';
- DP.forEach(function(p,i){if((STY.A||STY.B)&&p[1]<130&&p[0]>250&&p[0]<830)return;x.save();x.translate(p[0]*W/1080,p[1]*H/1080);x.rotate(p[2]);x.font=(76+(i%3)*12)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.globalAlpha=.95;x.fillText(set[i%set.length],0,0);x.restore()});x.restore()}
-function styPhotos(x,W,cy,R,nameA,nameB,mid){
- const ph=[];if(STY.B)ph.push([STY.B,nameB]);if(STY.A)ph.push([STY.A,nameA]);if(!ph.length)return 0;
- const two=ph.length>1,xs=two?[W/2-(R+70),W/2+(R+70)]:[W/2];let cap=false;
- ph.forEach(function(p,i){const img=p[0],cx=xs[i],s=Math.max(2*R/img.width,2*R/img.height);
-  x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.clip();x.drawImage(img,cx-img.width*s/2,cy-img.height*s/2,img.width*s,img.height*s);x.restore();
-  x.beginPath();x.arc(cx,cy,R,0,7);x.lineWidth=9;x.strokeStyle='#fff';x.stroke();
-  if(p[1]){cap=true;x.save();x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#fff';x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=6;x.font=styFont(32,600);x.fillText(p[1],cx,cy+R+46);x.restore()}});
- if(two&&mid){x.save();x.fillStyle='#fff';x.globalAlpha=1;x.textAlign='center';x.textBaseline='middle';x.font='70px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.fillText(mid,W/2,cy);x.restore()}
- return cy+R+(cap?66:24);
+ DP.forEach(function(p,i){if(STY.B&&p[1]<130&&p[0]>250&&p[0]<830)return;if(STY.A&&p[0]>830&&p[1]>880)return;x.save();x.translate(p[0]*W/1080,p[1]*H/1080);x.rotate(p[2]);x.font=(76+(i%3)*12)+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.globalAlpha=.95;x.fillText(set[i%set.length],0,0);x.restore()});x.restore()}
+// receiver: big circle photo, or big cut-out figure when background removed. Returns bottom y.
+function styBig(x,W,cy,R){const img=STY.B;if(!img)return 0;x.save();
+ if(STY.cutB){const h0=2*R,s=Math.min(h0/img.height,(W-220)/img.width),w=img.width*s,h=img.height*s;x.shadowColor='rgba(0,0,0,.4)';x.shadowBlur=26;x.drawImage(img,W/2-w/2,cy+R-h,w,h)}
+ else{const s=Math.max(2*R/img.width,2*R/img.height);x.beginPath();x.arc(W/2,cy,R,0,7);x.clip();x.drawImage(img,W/2-img.width*s/2,cy-img.height*s/2,img.width*s,img.height*s);x.restore();x.save();x.beginPath();x.arc(W/2,cy,R,0,7);x.lineWidth=11;x.strokeStyle='#fff';x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=16;x.stroke()}
+ x.restore();return cy+R+16}
+// wisher: small photo, bottom right of the footer
+function styWish(x,W,H,R){const img=STY.A;if(!img)return;R=R||52;const cx=W-(R+66),cy=H-(R+66);x.save();
+ if(STY.cutA){x.fillStyle='rgba(255,255,255,.28)';x.beginPath();x.arc(cx,cy,R,0,7);x.fill();const s=Math.min(2*R*1.1/img.height,2*R*1.1/img.width),w=img.width*s,h=img.height*s;x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=10;x.drawImage(img,cx-w/2,cy+R-h,w,h)}
+ else{const s=Math.max(2*R/img.width,2*R/img.height);x.beginPath();x.arc(cx,cy,R,0,7);x.clip();x.drawImage(img,cx-img.width*s/2,cy-img.height*s/2,img.width*s,img.height*s);x.restore();x.save();x.beginPath();x.arc(cx,cy,R,0,7);x.lineWidth=6;x.strokeStyle='#fff';x.stroke()}
+ x.restore()}
+// simple in-browser background remover: flood-fills from the edges over pixels close to the border colour
+function cutout(img,tol){
+ const sc=Math.min(1,700/Math.max(img.width,img.height)),w=Math.round(img.width*sc),h=Math.round(img.height*sc);
+ const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(img,0,0,w,h);
+ const id=x.getImageData(0,0,w,h),a=id.data,B=[];
+ for(let i=0;i<w;i++){B.push(i*4,((h-1)*w+i)*4)}for(let j=0;j<h;j++){B.push(j*w*4,(j*w+w-1)*4)}
+ const med=function(ch){const v=B.map(function(k){return a[k+ch]}).sort(function(p,q){return p-q});return v[v.length>>1]};
+ const r0=med(0),g0=med(1),b0=med(2),dist=function(k){const dr=a[k]-r0,dg=a[k+1]-g0,db=a[k+2]-b0;return Math.sqrt(dr*dr+dg*dg+db*db)};
+ const m=new Uint8Array(w*h),st=[],push=function(p){if(!m[p]&&dist(p*4)<=tol){m[p]=1;st.push(p)}};
+ for(let i=0;i<w;i++){push(i);push((h-1)*w+i)}for(let j=0;j<h;j++){push(j*w);push(j*w+w-1)}
+ while(st.length){const p=st.pop(),px=p%w,py=(p/w)|0;if(px>0)push(p-1);if(px<w-1)push(p+1);if(py>0)push(p-w);if(py<h-1)push(p+w)}
+ let rem=0;for(let p=0;p<w*h;p++)if(m[p])rem++;
+ if(rem<w*h*.02||rem>w*h*.92)return img;
+ const al=new Float32Array(w*h);for(let p=0;p<w*h;p++)al[p]=m[p]?0:255;
+ for(let y=1;y<h-1;y++)for(let X=1;X<w-1;X++){const p=y*w+X;if(m[p]!==m[p-1]||m[p]!==m[p+1]||m[p]!==m[p-w]||m[p]!==m[p+w]){let s=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)s+=m[(y+dy)*w+X+dx]?0:255;al[p]=s/9}}
+ for(let p=0;p<w*h;p++)a[p*4+3]=al[p];
+ x.putImageData(id,0,0);return c;
 }
-function loadPhoto(f,key){if(!f)return;const i=new Image();i.onload=function(){STY[key]=i;STY.redraw()};i.src=URL.createObjectURL(f)}
+function styPhoto(k){const src=STY['src'+k];if(!src){STY[k]=null;STY['cut'+k]=false;return}
+ if(STY['rm'+k]){const r=cutout(src,STY['t'+k]);STY[k]=r;STY['cut'+k]=r!==src}else{STY[k]=src;STY['cut'+k]=false}}
+function loadPhoto(f,k){if(!f)return;const i=new Image();i.onload=function(){STY['src'+k]=i;styPhoto(k);STY.redraw()};i.src=URL.createObjectURL(f)}
 function styInit(redraw,defDeco){
  STY.redraw=redraw;STY.deco=defDeco||'none';
- $('styMount').innerHTML='<details class="sty"><summary id="sSum"></summary><div class="sbody">'+
- '<div class="sg"><div><label id="sP1"></label><input type="file" id="fA" accept="image/*"><button type="button" class="sx" id="xA">✕</button></div><div><label id="sP2"></label><input type="file" id="fB" accept="image/*"><button type="button" class="sx" id="xB">✕</button></div></div>'+
+ const blk=function(k,lab,n){return '<div class="pb"><label id="sP'+n+'"></label><div class="pr"><input type="file" id="f'+k+'" accept="image/*"><button type="button" class="sx" id="x'+k+'">✕</button></div>'+
+  '<label class="chk"><input type="checkbox" id="r'+k+'"><span id="sRm'+n+'"></span></label><div class="rs" id="rs'+k+'" style="display:none"><span id="sRs'+n+'"></span><input type="range" id="t'+k+'" min="10" max="140" value="45"></div></div>'};
+ $('styMount').innerHTML='<details class="sty"><summary id="sSum"></summary><div class="sbody">'+blk('B','',1)+blk('A','',2)+
  '<p class="snote" id="sNote"></p>'+
  '<label id="sCol"></label><div class="sw" id="sw"></div>'+
  '<div class="sc"><label id="sCu"></label><input type="color" id="c1" value="#7c3aed"><input type="color" id="c2" value="#db2777"></div>'+
@@ -218,15 +245,19 @@ function styInit(redraw,defDeco){
  $('sw').innerHTML=PAL.map(function(p,i){return '<button type="button" data-i="'+i+'" style="'+(p?'background:linear-gradient(135deg,'+p[0]+','+p[1]+')':'background:#eee;color:#555')+'">'+(p?'':'A')+'</button>'}).join('');
  $('sw').onclick=function(e){const b=e.target.closest('button');if(!b)return;STY.pal=+b.dataset.i;STY.custom=false;STY.redraw()};
  $('c1').oninput=function(e){STY.c1=e.target.value;STY.custom=true;STY.redraw()};$('c2').oninput=function(e){STY.c2=e.target.value;STY.custom=true;STY.redraw()};
- $('fA').onchange=function(e){loadPhoto(e.target.files[0],'A')};$('fB').onchange=function(e){loadPhoto(e.target.files[0],'B')};
- $('xA').onclick=function(){STY.A=null;$('fA').value='';STY.redraw()};$('xB').onclick=function(){STY.B=null;$('fB').value='';STY.redraw()};
+ ['A','B'].forEach(function(k){let tm;
+  $('f'+k).onchange=function(e){loadPhoto(e.target.files[0],k)};
+  $('x'+k).onclick=function(){STY['src'+k]=null;$('f'+k).value='';styPhoto(k);STY.redraw()};
+  $('r'+k).onchange=function(e){STY['rm'+k]=e.target.checked;$('rs'+k).style.display=e.target.checked?'flex':'none';styPhoto(k);STY.redraw()};
+  $('t'+k).oninput=function(e){STY['t'+k]=+e.target.value;clearTimeout(tm);tm=setTimeout(function(){styPhoto(k);STY.redraw()},70)}});
  $('sDeco').onchange=function(e){STY.deco=e.target.value;STY.redraw()};$('sLay').onchange=function(e){STY.lay=e.target.value;STY.redraw()};$('sFnt').onchange=function(e){STY.fnt=e.target.value;STY.redraw()};
  styRelabel();
 }
 function setDeco(d){STY.deco=d||'none';if($('sDeco'))$('sDeco').value=STY.deco}
 function styRelabel(){
  if(!$('sSum'))return;const u=SU[lang];
- $('sSum').textContent=u.sec;$('sP1').textContent=u.p1;$('sP2').textContent=u.p2;$('sNote').textContent=u.note;$('sCol').textContent=u.col;$('sCu').textContent=u.cust;$('sDe').textContent=u.deco;$('sLa').textContent=u.lay;$('sFo').textContent=u.fnt;
+ $('sSum').textContent=u.sec;$('sP1').textContent=u.p1;$('sP2').textContent=u.p2;$('sRm1').textContent=u.rm;$('sRm2').textContent=u.rm;$('sRs1').textContent=u.rs;$('sRs2').textContent=u.rs;
+ $('sNote').textContent=u.note+' '+u.rmn;$('sCol').textContent=u.col;$('sCu').textContent=u.cust;$('sDe').textContent=u.deco;$('sLa').textContent=u.lay;$('sFo').textContent=u.fnt;
  $('sw').firstChild.title=u.auto;
  const f=function(id,keys,names,cur){$(id).innerHTML=keys.map(function(k,i){return '<option value="'+k+'">'+names[i]+'</option>'}).join('');$(id).value=cur};
  f('sDeco',DK,u.decos,STY.deco);f('sLay',LK,u.lays,STY.lay);f('sFnt',FK,u.fnts,STY.fnt);
