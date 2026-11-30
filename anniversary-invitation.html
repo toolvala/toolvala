@@ -25,6 +25,7 @@
 *{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth}
 body{font-family:var(--f);background:var(--c);color:var(--tx);line-height:1.65;overflow-x:hidden}
 .top{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;padding-top:max(10px,env(safe-area-inset-top));background:var(--m)}
+.top select{width:auto;border:1.5px solid var(--g);background:var(--m);color:#fff;font:600 13px var(--f);padding:6px 12px;border-radius:99px}
 .top button{border:1.5px solid var(--g);background:none;color:#fff;font:600 13px var(--f);padding:6px 14px;border-radius:99px;cursor:pointer}
 .top button.on{background:var(--g);color:var(--m)}.top div{display:flex;gap:8px}
 .top select{border:1.5px solid var(--g);background:var(--m);color:#fff;font:600 13px var(--f);padding:6px 12px;border-radius:99px}
@@ -78,6 +79,17 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--r)}
 .more{display:flex;flex-wrap:wrap;gap:9px;justify-content:center}.more a{font-size:13px;font-weight:600;color:var(--m);text-decoration:none;border:1.5px solid var(--ln);border-radius:99px;padding:8px 14px;background:var(--c)}
 .fmg{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fmg div{background:#fff;border:1px solid var(--ln,#efd9b0);border-radius:14px;padding:12px;text-align:center}.fmg b{display:block;font:700 16px var(--h);color:var(--r)}.fmg span{font-size:12.5px;color:var(--mu)}
 @media(max-width:340px){.fmg{grid-template-columns:1fr}}
+.thb{display:grid;gap:8px;border:1.5px dashed #e8d4b0;border-radius:14px;padding:12px;background:#fff}
+.thb .sw{display:flex;flex-wrap:wrap;gap:8px}.thb .sw button{width:36px;height:36px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #cdbd9f;cursor:pointer;font-weight:700}
+.thb .sc{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.thb .sc label{margin:0}.thb .sc input[type=color]{width:46px;height:36px;padding:2px;border-radius:8px}
+body.th-floral .sec h2::after{content:'🌸 🌼 🌺'}body.th-royal .sec h2::after{content:'✦ ❖ ✦'}body.th-party .sec h2::after{content:'🎉'}body.th-stars .sec h2::after{content:'✨'}body.th-minimal .sec h2::after{content:'—'}
+body.th-royal .hero::before{border:3px double rgba(255,233,176,.85)}
+body.th-royal .hero::after{content:'';position:absolute;inset:28px;border:1px solid rgba(255,233,176,.5);border-radius:18px;pointer-events:none}
+body.th-floral .hero{background:radial-gradient(circle at 15% 15%,rgba(255,255,255,.28),transparent 45%),radial-gradient(circle at 85% 85%,rgba(255,255,255,.2),transparent 45%),linear-gradient(160deg,var(--m),var(--r))}
+body.th-party .hero{background:radial-gradient(circle at 20% 25%,rgba(255,255,255,.3),transparent 40%),radial-gradient(circle at 80% 70%,rgba(255,255,255,.22),transparent 40%),linear-gradient(135deg,var(--r),var(--m))}
+body.th-stars .hero{background:radial-gradient(circle at 50% 0,rgba(255,255,255,.18),transparent 55%),linear-gradient(180deg,#0b1030,var(--m))}
+body.th-minimal .hero{background:linear-gradient(180deg,var(--m),var(--m))}body.th-minimal .hero::before{border-width:1px;border-color:rgba(255,255,255,.3)}
+body.th-minimal .cd div{background:transparent}
 @media(max-width:520px){.two{grid-template-columns:1fr}.cd div{min-width:60px}.ev::before{left:-36px}}
 </style>
 </head>
@@ -113,12 +125,12 @@ mr:{dl:'आमंत्रण पत्रिका सेव्ह करा',p
  send:'WhatsApp वर कळवा',cal:'कॅलेंडरमध्ये जोडा',gc:'Google Calendar',share:'WhatsApp वर शेअर करा',dear:'प्रिय',wel:'आपले हार्दिक स्वागत',done:'सोहळा संपन्न झाला. आपल्या शुभेच्छांबद्दल धन्यवाद!',
  foot:'प्रेम आणि शुभेच्छांसह',wait:'RSVP साठी Customize मध्ये WhatsApp नंबर टाका.',cp:'लिंक कॉपी झाली! WhatsApp वर शेअर करा.',hostp:'आयोजक',ev:'कार्यक्रम'},hi:{"dl":"निमंत्रण कार्ड सहेजें","pdf":"PDF डाउनलोड करें","img":"इमेज (JPG) डाउनलोड करें","fm":"सप्रेम आमंत्रक","prog": "कार्यक्रम", "progSub": "हर पल में आपका स्वागत है", "ven": "स्थान", "map": "Google Maps में खोलें", "dir": "रास्ता देखें", "pm": "नक्शा यहीं देखें", "nomap": "यहाँ नक्शा नहीं दिख रहा। कृपया Google Maps में खोलें।", "d": "दिन", "h": "घंटे", "m": "मिनट", "s": "सेकंड", "rsvp": "उपस्थिति बताएं", "rs": "कृपया बताएं कि आप आ पाएंगे या नहीं", "nm": "आपका नाम", "gs": "व्यक्ति", "yes": "खुशी से आएंगे", "no": "नहीं आ पाएंगे", "ms": "आपकी शुभकामनाएं (वैकल्पिक)", "send": "WhatsApp पर भेजें", "cal": "कैलेंडर में जोड़ें", "gc": "Google Calendar", "share": "WhatsApp पर शेयर करें", "dear": "प्रिय", "wel": "आपका हार्दिक स्वागत है", "done": "समारोह संपन्न हुआ। आपकी शुभकामनाओं के लिए धन्यवाद!", "foot": "प्रेम और शुभकामनाओं सहित", "wait": "RSVP पाने के लिए Customize में WhatsApp नंबर डालें।", "cp": "लिंक कॉपी हो गया! WhatsApp पर शेयर करें।", "hostp": "आयोजक", "ev": "कार्यक्रम"},te:{"dl":"ఆహ్వాన పత్రిక సేవ్ చేయండి","pdf":"PDF డౌన్‌లోడ్","img":"ఇమేజ్ (JPG) డౌన్‌లోడ్","fm":"ప్రేమతో ఆహ్వానించువారు","prog": "కార్యక్రమం", "progSub": "ప్రతి క్షణంలో మీకు స్వాగతం", "ven": "వేదిక", "map": "Google Maps లో తెరవండి", "dir": "దారి చూడండి", "pm": "మ్యాప్ ఇక్కడే చూడండి", "nomap": "ఇక్కడ మ్యాప్ కనిపించడం లేదు. దయచేసి Google Maps లో తెరవండి.", "d": "రోజులు", "h": "గంటలు", "m": "నిమిషాలు", "s": "సెకన్లు", "rsvp": "హాజరు తెలపండి", "rs": "మీరు రాగలరో లేదో దయచేసి తెలపండి", "nm": "మీ పేరు", "gs": "వ్యక్తులు", "yes": "సంతోషంగా వస్తాము", "no": "రాలేము", "ms": "మీ శుభాకాంక్షలు (ఐచ్ఛికం)", "send": "WhatsApp లో పంపండి", "cal": "క్యాలెండర్‌లో జోడించండి", "gc": "Google Calendar", "share": "WhatsApp లో షేర్ చేయండి", "dear": "ప్రియమైన", "wel": "మీకు హృదయపూర్వక స్వాగతం", "done": "వేడుక ముగిసింది. మీ శుభాకాంక్షలకు ధన్యవాదాలు!", "foot": "ప్రేమ, శుభాకాంక్షలతో", "wait": "RSVP కోసం Customize లో WhatsApp నంబర్ ఇవ్వండి.", "cp": "లింక్ కాపీ అయింది! WhatsApp లో షేర్ చేయండి.", "hostp": "ఆతిథ్యం", "ev": "కార్యక్రమం"}};
 const IN={
-en:{h:'How to use',st:['Tap <b>✎ Customize</b> at the top right.','Fill in <b>{n}</b>, <b>{s}</b>, <b>{o}</b> and the date and time.','Add the venue and address. Enter your WhatsApp number with 91 (for example 919876543210) to receive RSVPs.','Optional: list the program one per line as <b>Title | 2027-01-20T18:30 | Place</b>.','Tap <b>Preview</b>, then <b>Copy invitation link</b> and send it on WhatsApp. Add a guest name for a personal link.'],
+en:{h:'How to use',st:['Tap <b>✎ Customize</b> at the top right.','Fill in <b>{n}</b>, <b>{s}</b>, <b>{o}</b> and the date and time, then pick <b>colours and a theme</b> (optional).','Add the venue and address. Enter your WhatsApp number with 91 (for example 919876543210) to receive RSVPs.','Optional: list the program one per line as <b>Title | 2027-01-20T18:30 | Place</b>.','Tap <b>Preview</b>, then <b>Copy invitation link</b> and send it on WhatsApp. Add a guest name for a personal link.'],
  q:'Questions',qa:[['Is it free?','Yes. No cost, no account and no app to install.'],['Where is my data stored?','Not on any server. Everything you enter is packed inside the link you copy.'],['How do guests RSVP?','The RSVP form opens WhatsApp with the reply already written, sent to the number you entered.'],['How do I edit it later?','Add <b>&amp;edit</b> at the end of your link. Old links keep their old details, so send the new link after a change.']],c:'✎ Customize my invitation',m:'More invitation tools'},
 mr:{h:'वापरण्याची पद्धत',st:['वरच्या उजवीकडील <b>✎ Customize</b> बटण दाबा.','<b>{n}</b>, <b>{s}</b>, <b>{o}</b> आणि तारीख व वेळ भरा.','ठिकाण व पत्ता टाका. RSVP साठी तुमचा WhatsApp नंबर 91 सह टाका (उदा. 919876543210).','ऐच्छिक: कार्यक्रम एका ओळीत एक असे लिहा: <b>शीर्षक | 2027-01-20T18:30 | ठिकाण</b>.','<b>Preview</b> दाबा, मग <b>Copy invitation link</b> दाबून WhatsApp वर पाठवा. वैयक्तिक लिंकसाठी पाहुण्याचे नाव टाका.'],
  q:'प्रश्न',qa:[['हे मोफत आहे का?','होय. खर्च नाही, अकाउंट नाही, अ‍ॅप नाही.'],['माझी माहिती कुठे साठवली जाते?','कोणत्याही सर्व्हरवर नाही. तुम्ही भरलेली माहिती कॉपी केलेल्या लिंकमध्येच असते.'],['पाहुणे RSVP कसे करतात?','RSVP फॉर्म WhatsApp उघडून तयार संदेश तुम्ही दिलेल्या नंबरवर पाठवतो.'],['नंतर बदल कसा करू?','लिंकच्या शेवटी <b>&amp;edit</b> जोडा. जुन्या लिंकमध्ये जुनीच माहिती राहते, म्हणून बदलानंतर नवीन लिंक पाठवा.']],c:'✎ माझे आमंत्रण बनवा',m:'आणखी आमंत्रण टूल्स'},hi:{"h": "उपयोग कैसे करें", "st": ["ऊपर दाईं ओर <b>✎ Customize</b> दबाएं।", "<b>{n}</b>, <b>{s}</b>, <b>{o}</b> और तारीख व समय भरें।", "स्थान और पता डालें। RSVP पाने के लिए अपना WhatsApp नंबर 91 के साथ डालें (जैसे 919876543210)।", "वैकल्पिक: कार्यक्रम एक पंक्ति में एक लिखें: <b>शीर्षक | 2027-01-20T18:30 | स्थान</b>।", "<b>Preview</b> दबाएं, फिर <b>Copy invitation link</b> दबाकर WhatsApp पर भेजें। व्यक्तिगत लिंक के लिए मेहमान का नाम डालें।"], "q": "प्रश्न", "qa": [["क्या यह मुफ़्त है?", "हाँ। कोई शुल्क नहीं, कोई अकाउंट नहीं, कोई ऐप नहीं।"], ["मेरा डेटा कहाँ सेव होता है?", "किसी सर्वर पर नहीं। आपकी भरी हुई जानकारी कॉपी किए गए लिंक में ही रहती है।"], ["मेहमान RSVP कैसे करते हैं?", "RSVP फॉर्म WhatsApp खोलकर तैयार संदेश आपके दिए नंबर पर भेजता है।"], ["बाद में बदलाव कैसे करूं?", "लिंक के अंत में <b>&amp;edit</b> जोड़ें। पुराने लिंक में पुरानी जानकारी रहती है, इसलिए बदलाव के बाद नया लिंक भेजें।"]], "c": "✎ मेरा निमंत्रण बनाएं", "m": "और निमंत्रण टूल्स"},te:{"h": "ఎలా ఉపయోగించాలి", "st": ["పైన కుడి వైపున ఉన్న <b>✎ Customize</b> నొక్కండి.", "<b>{n}</b>, <b>{s}</b>, <b>{o}</b> మరియు తేదీ, సమయం నింపండి.", "వేదిక, చిరునామా ఇవ్వండి. RSVP పొందడానికి మీ WhatsApp నంబర్‌ను 91 తో ఇవ్వండి (ఉదా. 919876543210).", "ఐచ్ఛికం: కార్యక్రమాలను ఒక్కో లైన్‌లో రాయండి: <b>శీర్షిక | 2027-01-20T18:30 | ప్రదేశం</b>.", "<b>Preview</b> నొక్కి, తర్వాత <b>Copy invitation link</b> నొక్కి WhatsApp లో పంపండి. వ్యక్తిగత లింక్ కోసం అతిథి పేరు ఇవ్వండి."], "q": "ప్రశ్నలు", "qa": [["ఇది ఉచితమా?", "అవును. ఖర్చు లేదు, ఖాతా లేదు, యాప్ అవసరం లేదు."], ["నా సమాచారం ఎక్కడ నిల్వ అవుతుంది?", "ఏ సర్వర్‌లోనూ కాదు. మీరు ఇచ్చిన వివరాలు కాపీ చేసిన లింక్‌లోనే ఉంటాయి."], ["అతిథులు RSVP ఎలా చేస్తారు?", "RSVP ఫారం WhatsApp ను తెరిచి, సిద్ధంగా ఉన్న సందేశాన్ని మీరు ఇచ్చిన నంబర్‌కు పంపుతుంది."], ["తర్వాత ఎలా మార్చాలి?", "లింక్ చివర <b>&amp;edit</b> జోడించండి. పాత లింక్‌లలో పాత వివరాలే ఉంటాయి, కాబట్టి మార్పు తర్వాత కొత్త లింక్ పంపండి."]], "c": "✎ నా ఆహ్వానం తయారుచేయండి", "m": "మరిన్ని ఆహ్వాన టూల్స్"}};
 const F=['name','sub','host','dt','venue','addr','wa','msg','ev','fam'];
-let cfg=Object.assign({},C.d),lang='en';
+let cfg=Object.assign({},C.d),lang='en';cfg.pal=0;cfg.cm='';cfg.cr='';cfg.th='classic';
 const q=new URLSearchParams(location.search),guest=q.get('guest')||'';
 const tmpl=!q.get('d')||q.has('edit');
 try{const d=q.get('d');if(d){const o=JSON.parse(decodeURIComponent(escape(atob(d.replace(/-/g,'+').replace(/_/g,'/')))));if(!('fam' in o))o.fam='';Object.assign(cfg,o)}}catch(e){}
@@ -149,7 +161,7 @@ function render(){
  const t=T[lang],ev=cfg.ev.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(a=>a[0]);
  document.documentElement.lang=lang;document.title=cfg.name+' – '+C.name.en;
  $('lg').value=lang;
- let pet='';for(let i=0;i<12;i++)pet+='<span class="pet" style="left:'+(Math.random()*100)+'%;font-size:'+(14+Math.random()*14)+'px;animation-duration:'+(8+Math.random()*10)+'s;animation-delay:-'+(Math.random()*12)+'s">'+C.petal+'</span>';
+ let pet='';if(thPetal())for(let i=0;i<12;i++)pet+='<span class="pet" style="left:'+(Math.random()*100)+'%;font-size:'+(14+Math.random()*14)+'px;animation-duration:'+(8+Math.random()*10)+'s;animation-delay:-'+(Math.random()*12)+'s">'+thPetal()+'</span>';
  $('app').innerHTML=
  '<section class="hero">'+pet+(C.shloka?'<div class="sh">'+C.shloka+'</div>':'')+
  (guest?'<div class="guest">'+t.dear+' '+esc(guest)+', '+t.wel+'</div>':'')+
@@ -198,7 +210,7 @@ function rsvp(e){
 function shareWA(){window.open('https://wa.me/?text='+encodeURIComponent(cfg.name+' – '+C.name.en+'\n'+location.href),'_blank')}
 function openEd(){
  const L=C.L.en;
- $('edBox').innerHTML='<h3>Customize your invitation</h3><p class="note">Fill details, tap Preview, then copy the link and share it on WhatsApp. Everything is stored inside the link.</p>'+
+ $('edBox').innerHTML='<h3>Customize your invitation</h3><p class="note">Fill details, tap Preview, then copy the link and share it on WhatsApp. Everything is stored inside the link.</p>'+thUI()+
  '<div class="two"><div><label>'+L.name+'</label><input id="e_name"></div><div><label>'+L.sub+'</label><input id="e_sub"></div></div>'+
  '<div><label>'+L.host+'</label><input id="e_host"></div>'+
  '<div class="two"><div><label>Date &amp; time</label><input type="datetime-local" id="e_dt"></div><div><label>RSVP WhatsApp (with 91)</label><input id="e_wa" inputmode="numeric" placeholder="919XXXXXXXXX"></div></div>'+
@@ -207,7 +219,7 @@ function openEd(){
  '<div><label>Family members (one per line: Name | Relation)</label><textarea id="e_fam" rows="4"></textarea></div>'+
  '<div><label>Message (optional)</label><input id="e_msg"></div><div><label>Guest name for personal link (optional)</label><input id="e_guest" placeholder="e.g. Sharma Family"></div>'+
  '<div class="row"><button class="btn b1" onclick="applyEd()">Preview</button><button class="btn b3" onclick="copyLink()">Copy invitation link</button><button class="btn b2" onclick="closeEd()">Close</button></div>';
- F.forEach(k=>$('e_'+k).value=cfg[k]||'');$('e_guest').value=guest;$('ed').classList.add('show');
+ F.forEach(k=>$('e_'+k).value=cfg[k]||'');$('e_guest').value=guest;thWire();$('ed').classList.add('show');
 }
 function closeEd(){$('ed').classList.remove('show')}
 function read(){F.forEach(k=>{const v=$('e_'+k).value.trim();if(v||k==='msg'||k==='wa'||k==='sub'||k==='host'||k==='ev'||k==='fam')cfg[k]=v})}
@@ -234,7 +246,7 @@ async function cardCanvas(){
  items.forEach(i=>{i.s0=i.s;if(i.fit){ctx.font=font(i);while(i.s>48&&wrapT(ctx,i.t,mw).some(l=>ctx.measureText(l).width>mw)){i.s-=4;ctx.font=font(i)}}});
  const pass=draw=>{let y=P+70;items.forEach(i=>{ctx.font=font(i);ctx.fillStyle=i.c;ctx.textAlign='center';ctx.textBaseline='alphabetic';const lh=i.lh*i.s/i.s0;wrapT(ctx,i.t,mw).forEach(l=>{y+=lh;if(draw)ctx.fillText(l,W/2,y-lh*.22)});y+=i.gap});return y+P};
  const H=Math.max(1528,Math.round(pass(false)));cv.width=W;cv.height=H;
- const gr=ctx.createLinearGradient(0,0,W*.3,H);gr.addColorStop(0,col('m')||'#7a1230');gr.addColorStop(1,col('r')||'#b3123a');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);
+ const gr=ctx.createLinearGradient(0,0,W*.3,H);gr.addColorStop(0,col('m')||'#7a1230');gr.addColorStop(1,col('r')||'#b3123a');ctx.fillStyle=gr;ctx.fillRect(0,0,W,H);{const te=thPetal();if(te){ctx.save();ctx.fillStyle='#ffe9b0';ctx.font='64px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';[[96,96],[W-96,96],[96,H-96],[W-96,H-96]].forEach(function(p){ctx.fillText(te,p[0],p[1])});ctx.restore()}}
  ctx.strokeStyle=col('g')||'#d4a017';ctx.lineWidth=6;rr(ctx,36,36,W-72,H-72,44);ctx.stroke();ctx.lineWidth=2;ctx.globalAlpha=.6;rr(ctx,56,56,W-112,H-112,32);ctx.stroke();ctx.globalAlpha=1;
  pass(true);return cv;
 }
@@ -273,6 +285,31 @@ function cardItems(){
  it.push({t:'Made with Toolvala.in',s:22,w:400,fam:FP,c:'rgba(255,255,255,.65)',lh:34,gap:0});
  return it;
 }
+// ===== colour + theme options =====
+const PALX=[null,['#7a1230','#b3123a','#d4a017'],['#9a3412','#ea580c','#ca8a04'],['#9d174d','#db2777','#f59e0b'],['#172554','#2563eb','#d4a017'],['#064e3b','#059669','#d4a017'],['#4c1d95','#7c3aed','#f59e0b'],['#0f766e','#14b8a6','#f59e0b'],['#0f172a','#334155','#f59e0b']];
+const THN=[['classic','Classic'],['floral','🌸 Floral'],['royal','✦ Royal'],['party','🎈 Party'],['stars','✨ Stars'],['minimal','Minimal']];
+const THP={floral:'🌸',royal:'✦',party:'🎈',stars:'✨',minimal:''};
+function thPetal(){const t=cfg.th||'classic';return t==='classic'?((typeof C!=='undefined'&&C.petal)?C.petal:'✿'):THP[t]}
+function thBase(){return (typeof C!=='undefined'&&C.colors)?C.colors:{m:'#7a1230',r:'#b3123a',g:'#d4a017'}}
+function applyTheme(){
+ const root=document.documentElement.style,b=thBase(),p=PALX[cfg.pal|0];let m=b.m,r=b.r,g=b.g;
+ if(cfg.cm||cfg.cr){m=cfg.cm||m;r=cfg.cr||r}else if(p){m=p[0];r=p[1];g=p[2]}
+ root.setProperty('--m',m);root.setProperty('--r',r);root.setProperty('--g',g);
+ document.body.className=(document.body.className.replace(/\bth-\w+/g,'')+' th-'+(cfg.th||'classic')).trim();
+}
+function thUI(){
+ return '<div class="thb"><label>Colours</label><div class="sw" id="thSw">'+PALX.map(function(p,i){return '<button type="button" data-i="'+i+'" title="'+(p?'':'Default')+'" style="'+(p?'background:linear-gradient(135deg,'+p[0]+','+p[1]+')':'background:#eee;color:#555')+'">'+(p?'':'A')+'</button>'}).join('')+'</div>'+
+ '<div class="sc"><label>Custom</label><input type="color" id="thC1" value="'+(cfg.cm||thBase().m)+'"><input type="color" id="thC2" value="'+(cfg.cr||thBase().r)+'"></div>'+
+ '<label>Theme</label><select id="thSel">'+THN.map(function(t){return '<option value="'+t[0]+'"'+((cfg.th||'classic')===t[0]?' selected':'')+'>'+t[1]+'</option>'}).join('')+'</select></div>';
+}
+function thWire(){
+ const sw=$('thSw');if(!sw)return;
+ sw.onclick=function(e){const b=e.target.closest('button');if(!b)return;cfg.pal=+b.dataset.i;cfg.cm='';cfg.cr='';applyTheme();render()};
+ $('thC1').oninput=function(e){cfg.cm=e.target.value;applyTheme()};$('thC1').onchange=function(){render()};
+ $('thC2').oninput=function(e){cfg.cr=e.target.value;applyTheme()};$('thC2').onchange=function(){render()};
+ $('thSel').onchange=function(e){cfg.th=e.target.value;applyTheme();render()};
+}
+applyTheme();
 render();
 </script>
 </body>
