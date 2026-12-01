@@ -262,7 +262,7 @@ const icd=d=>d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'T'+p2(d.getHour
 function range(){const s=new Date(cfg.dt),e=new Date(s.getTime()+4*36e5);return[icd(s),icd(e)]}
 function gcal(){const r=range();return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(cfg.groom+' & '+cfg.bride+' – Wedding')+'&dates='+r[0]+'/'+r[1]+'&location='+mapQ()+'&details='+encodeURIComponent('You are invited to our wedding.')}
 function ics(){
- const r=range(),txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Wedding Invitation//EN','BEGIN:VEVENT','UID:'+Date.now()+'@wedding','DTSTAMP:'+icd(new Date()),
+ const r=range(),txt=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Wedding Invitation//EN','BEGIN:VEVENT','UID:'+Date.now()+'@wedding','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',
  'DTSTART:'+r[0],'DTEND:'+r[1],'SUMMARY:'+cfg.groom+' & '+cfg.bride+' – Wedding','LOCATION:'+(cfg.venue+', '+cfg.addr).replace(/,/g,'\\,'),'END:VEVENT','END:VCALENDAR'].join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));a.download='wedding-invitation.ics';document.body.appendChild(a);a.click();a.remove();
 }
