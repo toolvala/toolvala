@@ -280,7 +280,7 @@ async function dlPdf(){const cv=await cardCanvas();save(URL.createObjectURL(pdfF
 function famItems(it,t,g,w){const f=famList().slice(0,10);if(f.length){it.push({t:t.fm,s:32,w:700,fam:FS,c:g,lh:50,gap:4});f.forEach(a=>it.push({t:a[0]+(a[1]?' ('+a[1]+')':''),s:27,w:500,fam:FP,c:w,lh:40,gap:2}));it[it.length-1].gap=22}}
 function cardItems(){
  const t=T[lang],g='#ffe9b0',w='#ffffff',it=[],ev=(cfg.ev||'').split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(a=>a[0]).slice(0,6);
- if(relBless())it.push({t:relBless(),s:34,w:700,fam:FS,c:g,lh:50,gap:10});it.push({svg:relIll(),iw:420,ih:280,gap:8});
+ if(relBless())it.push({t:relBless(),s:34,w:700,fam:FS,c:g,lh:50,gap:10});if(relIll())it.push({svg:relIll(),iw:420,ih:280,gap:8});
  it.push({t:C.tag[lang],s:34,w:500,fam:FS,c:w,lh:50,gap:20});
  it.push({t:cfg.name,s:120,w:400,fam:FSC,c:g,lh:140,gap:6,fit:1});
  if(cfg.sub)it.push({t:cfg.sub,s:46,w:700,fam:FS,c:w,lh:62,gap:6});
@@ -427,10 +427,11 @@ function cake(r){
  g+=[[40,70,'#f43f5e'],[262,60,'#60a5fa'],[48,128,'#facc15']].map(function(b,i){return '<g class="a flt" style="animation-delay:'+(-i*.9)+'s"><ellipse cx="'+b[0]+'" cy="'+b[1]+'" rx="16" ry="20" fill="'+b[2]+'"/><path d="M'+b[0]+' '+(b[1]+20)+' q-4 20 2 34" stroke="#9ca3af" fill="none"/></g>'}).join('');
  return g+T_(RSYM[r],150,30,26,'#ffe9b0','twk')}
 function relIll(){
+ if(KIND==='wedding'||KIND==='anniversary')return '';
  const r=cfg.rel||'general',k=KIND,b=k==='naming'?baby(r):k==='housewarming'?house(r):k==='birthday'?cake(r):couple(r,k==='anniversary');
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">'+b+T_('✦',34,40,16,'#fff','twk')+T_('✦',270,38,18,'#fff','twk','animation-delay:-1.1s')+'</svg>';
 }
-function relIllDiv(){return '<div class="ill">'+relIll()+'</div>'}
+function relIllDiv(){const s=relIll();return s?'<div class="ill">'+s+'</div>':''}
 function relUI(){return '<div class="thb"><label>Religion / tradition</label><select id="relSel">'+RELS.map(function(r){return '<option value="'+r[0]+'"'+((cfg.rel||'general')===r[0]?' selected':'')+'>'+r[1]+'</option>'}).join('')+'</select><label class="chk"><input type="checkbox" id="relEv" checked> Replace events with typical ones for this tradition</label><p class="note">Changes the blessing line, the animated picture and the colours.</p></div>'}
 function relWire(){const s=$('relSel');if(!s)return;s.onchange=function(e){const r=e.target.value;cfg.rel=r;if(!cfg.cm&&!cfg.cr)cfg.pal=RPAL[r];
  if($('relEv').checked&&REV[KIND]&&REV[KIND][r]){cfg.ev=REV[KIND][r];if($('e_ev'))$('e_ev').value=cfg.ev}
