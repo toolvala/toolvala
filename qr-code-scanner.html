@@ -153,10 +153,11 @@
     box-shadow:0 0 0 2000px rgba(0,0,0,0.35);
   }
   .cam-controls{
-    display:flex;
+    display:none;
     gap:8px;
     margin-top:12px;
   }
+  .cam-controls.active{display:flex;}
   .cam-controls button{
     flex:1;
     padding:10px;
@@ -183,8 +184,9 @@
     cursor:pointer;
     background:#fbfaf7;
   }
-  .drop-zone:hover{border-color:var(--accent);}
-  .drop-zone input{display:none;}
+  .drop-zone:hover,
+  .drop-zone:focus{border-color:var(--accent);outline:none;}
+  #fileInput{display:none;}
   #previewImg{
     max-width:100%;
     border-radius:10px;
@@ -228,6 +230,7 @@
     color:#fff;
     display:inline-block;
   }
+  .result-actions a:hover{text-decoration:none;}
   .result-actions button.secondary{background:#e4e0d6;color:var(--ink);}
 
   .status-msg{
@@ -281,16 +284,16 @@
   <h1>Free QR Code Scanner</h1>
   <p class="lead">Scan any QR code instantly using your camera, or upload a photo/screenshot to decode it. Everything runs in your browser - nothing is uploaded to a server.</p>
 
-  <!-- AdSense ad unit -->
+  <!-- Footer Display Ad -->
   <div class="ad-slot">
     <div class="ad-label">Advertisement</div>
     <ins class="adsbygoogle"
          style="display:block"
          data-ad-client="ca-pub-4402681434316955"
-         data-ad-slot="0000000000"
+         data-ad-slot="5569753964"
          data-ad-format="auto"
          data-full-width-responsive="true"></ins>
-    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    <script>try{(adsbygoogle = window.adsbygoogle || []).push({});}catch(e){}</script>
   </div>
 
   <div class="scanner-card">
@@ -300,32 +303,32 @@
     </div>
 
     <!-- Camera mode -->
-    <div class="video-wrap" id="videoWrap">
+    <div class="video-wrap active" id="videoWrap">
       <video id="video" playsinline muted></video>
       <div class="scan-frame"></div>
     </div>
-    <div class="cam-controls" id="camControls" style="display:none;">
+    <div class="cam-controls active" id="camControls">
       <button type="button" class="btn-start" id="startBtn">Start Camera</button>
       <button type="button" class="btn-stop" id="stopBtn" style="display:none;">Stop Camera</button>
     </div>
 
     <!-- Upload mode -->
     <div class="upload-wrap" id="uploadWrap">
-      <label class="drop-zone" id="dropZone">
+      <div class="drop-zone" id="dropZone" role="button" tabindex="0">
         Tap to choose an image, or drag and drop a QR code photo here
-        <input type="file" accept="image/*" id="fileInput">
-      </label>
+      </div>
+      <input type="file" accept="image/*" id="fileInput">
       <img id="previewImg" alt="Uploaded QR preview">
     </div>
 
-    <div class="status-msg" id="statusMsg"></div>
+    <div class="status-msg" id="statusMsg" role="alert"></div>
 
     <div class="result-box" id="resultBox">
       <div class="result-label">Scanned Result</div>
       <div class="result-text" id="resultText"></div>
       <div class="result-actions">
         <button type="button" id="copyBtn">Copy</button>
-        <a href="#" id="openLink" target="_blank" rel="noopener" style="display:none;">Open Link</a>
+        <a href="#" id="openLink" target="_blank" rel="noopener noreferrer" style="display:none;">Open Link</a>
         <button type="button" class="secondary" id="scanAgainBtn">Scan Again</button>
       </div>
     </div>
@@ -378,14 +381,16 @@
 
 <script>
 fetch("/footer.html")
-  .then(response => response.text())
-  .then(data => {
+  .then(function(response){ return response.ok ? response.text() : ""; })
+  .then(function(data){
+    if(!data) return;
     document.getElementById("footer").innerHTML = data;
     var yearSpan = document.getElementById("year");
     if (yearSpan) {
       yearSpan.textContent = new Date().getFullYear();
     }
-  });
+  })
+  .catch(function(){});
 </script>
 
 <script>
@@ -410,10 +415,17 @@ fetch("/footer.html")
   var scanAgainBtn = document.getElementById('scanAgainBtn');
   var statusMsg = document.getElementById('statusMsg');
 
+  var CAMERA_MAX_SIDE = 640;   // downscale camera frames for fast decoding
+  var UPLOAD_MAX_SIDE = 1600;  // cap huge photos to avoid memory issues
+
+  var mode = 'camera';
   var stream = null;
   var rafId = null;
   var scanning = false;
+  var startToken = 0;          // invalidates stale async camera starts
+  var previewUrl = null;
 
+  /* ---------- helpers ---------- */
   function showStatus(msg){
     statusMsg.textContent = msg;
     statusMsg.classList.add('show');
@@ -423,13 +435,26 @@ fetch("/footer.html")
     statusMsg.classList.remove('show');
   }
 
+  // Only allow safe schemes to be opened from a scan result
+  function getOpenInfo(text){
+    var t = (text || "").trim();
+    if(/^https?:\/\//i.test(t)) return { href: t, label: "Open Link" };
+    if(/^upi:\/\//i.test(t))    return { href: t, label: "Open in UPI App" };
+    if(/^mailto:/i.test(t))     return { href: t, label: "Send Email" };
+    if(/^tel:/i.test(t))        return { href: t, label: "Call" };
+    return null;
+  }
+
   function showResult(text){
     resultText.textContent = text;
     resultBox.classList.add('show');
-    if(/^https?:\/\//i.test(text)){
-      openLink.href = text;
+    var info = getOpenInfo(text);
+    if(info){
+      openLink.href = info.href;
+      openLink.textContent = info.label;
       openLink.style.display = 'inline-block';
     } else {
+      openLink.removeAttribute('href');
       openLink.style.display = 'none';
     }
   }
@@ -437,77 +462,128 @@ fetch("/footer.html")
   function hideResult(){
     resultBox.classList.remove('show');
     resultText.textContent = "";
+    openLink.style.display = 'none';
   }
 
-  function switchTab(mode){
+  function clearPreview(){
+    previewImg.style.display = 'none';
+    previewImg.removeAttribute('src');
+    if(previewUrl){ URL.revokeObjectURL(previewUrl); previewUrl = null; }
+    fileInput.value = "";
+  }
+
+  function decode(imageData, inversion){
+    if(typeof window.jsQR !== 'function') return null;
+    return window.jsQR(imageData.data, imageData.width, imageData.height, {
+      inversionAttempts: inversion
+    });
+  }
+
+  /* ---------- tabs ---------- */
+  function switchTab(newMode){
+    mode = newMode;
     hideResult();
     clearStatus();
-    if(mode === 'camera'){
+    stopCamera();
+    if(newMode === 'camera'){
       tabCamera.classList.add('active');
       tabUpload.classList.remove('active');
       videoWrap.classList.add('active');
-      camControls.style.display = 'flex';
+      camControls.classList.add('active');
       uploadWrap.classList.remove('active');
-      stopCamera();
+      clearPreview();
     } else {
       tabUpload.classList.add('active');
       tabCamera.classList.remove('active');
       uploadWrap.classList.add('active');
       videoWrap.classList.remove('active');
-      camControls.style.display = 'none';
-      stopCamera();
+      camControls.classList.remove('active');
     }
   }
   tabCamera.addEventListener('click', function(){ switchTab('camera'); });
   tabUpload.addEventListener('click', function(){ switchTab('upload'); });
 
+  /* ---------- camera ---------- */
   function startCamera(){
+    if(scanning) return;
     clearStatus();
     hideResult();
-    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-      showStatus("Camera access isn't supported in this browser.");
+
+    if(typeof window.jsQR !== 'function'){
+      showStatus("The scanner library failed to load. Check your connection and reload the page.");
       return;
     }
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
-      .then(function(s){
-        stream = s;
-        video.srcObject = stream;
-        video.setAttribute('playsinline', true);
-        video.play();
-        startBtn.style.display = 'none';
-        stopBtn.style.display = 'block';
-        scanning = true;
-        requestAnimationFrame(tick);
-      })
-      .catch(function(err){
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      showStatus("Camera access isn't supported in this browser (a secure https connection is required).");
+      return;
+    }
+
+    var myToken = ++startToken;
+    startBtn.disabled = true;
+
+    navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } },
+      audio: false
+    }).then(function(s){
+      // User switched tab / stopped / restarted while permission prompt was open
+      if(myToken !== startToken || mode !== 'camera'){
+        s.getTracks().forEach(function(t){ t.stop(); });
+        return;
+      }
+      stream = s;
+      video.srcObject = stream;
+      video.setAttribute('playsinline', true);
+      var p = video.play();
+      if(p && p.catch){ p.catch(function(){}); }
+      startBtn.style.display = 'none';
+      stopBtn.style.display = 'block';
+      scanning = true;
+      rafId = requestAnimationFrame(tick);
+    }).catch(function(err){
+      if(myToken !== startToken) return;
+      var name = err && err.name;
+      if(name === 'NotAllowedError' || name === 'SecurityError'){
+        showStatus("Camera permission was denied. Please allow camera access in your browser settings and try again.");
+      } else if(name === 'NotFoundError' || name === 'OverconstrainedError'){
+        showStatus("No camera was found on this device. Use the Upload Image tab instead.");
+      } else if(name === 'NotReadableError'){
+        showStatus("The camera is being used by another app. Close it and try again.");
+      } else {
         showStatus("Couldn't access the camera. Please allow camera permission and try again.");
-      });
+      }
+    }).then(function(){
+      startBtn.disabled = false;
+    });
   }
 
   function stopCamera(){
+    startToken++;               // cancel any pending start
     scanning = false;
-    if(rafId) cancelAnimationFrame(rafId);
+    if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
     if(stream){
       stream.getTracks().forEach(function(t){ t.stop(); });
       stream = null;
     }
+    video.srcObject = null;
+    startBtn.disabled = false;
     startBtn.style.display = 'block';
     stopBtn.style.display = 'none';
   }
 
-  startBtn.addEventListener('click', startCamera);
-  stopBtn.addEventListener('click', stopCamera);
-
   function tick(){
     if(!scanning) return;
-    if(video.readyState === video.HAVE_ENOUGH_DATA){
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-      var imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      var code = window.jsQR(imageData.data, imageData.width, imageData.height, {
-        inversionAttempts: "dontInvert"
-      });
+    if(video.readyState === video.HAVE_ENOUGH_DATA && video.videoWidth){
+      var vw = video.videoWidth, vh = video.videoHeight;
+      var scale = Math.min(1, CAMERA_MAX_SIDE / Math.max(vw, vh));
+      var w = Math.max(1, Math.round(vw * scale));
+      var h = Math.max(1, Math.round(vh * scale));
+      if(canvas.width !== w || canvas.height !== h){
+        canvas.width = w;
+        canvas.height = h;
+      }
+      ctx.drawImage(video, 0, 0, w, h);
+      var imageData = ctx.getImageData(0, 0, w, h);
+      var code = decode(imageData, "dontInvert");
       if(code && code.data){
         showResult(code.data);
         stopCamera();
@@ -517,9 +593,22 @@ fetch("/footer.html")
     rafId = requestAnimationFrame(tick);
   }
 
-  // Upload flow
-  dropZone.addEventListener('click', function(e){
-    if(e.target !== fileInput) fileInput.click();
+  startBtn.addEventListener('click', startCamera);
+  stopBtn.addEventListener('click', stopCamera);
+
+  // Release the camera when the tab/app goes to the background
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden && scanning) stopCamera();
+  });
+  window.addEventListener('pagehide', stopCamera);
+
+  /* ---------- upload ---------- */
+  dropZone.addEventListener('click', function(){ fileInput.click(); });
+  dropZone.addEventListener('keydown', function(e){
+    if(e.key === 'Enter' || e.key === ' '){
+      e.preventDefault();
+      fileInput.click();
+    }
   });
   fileInput.addEventListener('change', function(){
     if(fileInput.files && fileInput.files[0]){
@@ -541,54 +630,121 @@ fetch("/footer.html")
     }
   });
 
+  // Try several sizes: huge photos often decode better when downscaled
+  function decodeImage(img){
+    var natW = img.naturalWidth || img.width;
+    var natH = img.naturalHeight || img.height;
+    var maxSide = Math.max(natW, natH);
+    var sizes = [Math.min(maxSide, UPLOAD_MAX_SIDE), Math.min(maxSide, 800), Math.min(maxSide, 400)];
+    var tried = {};
+    for(var i = 0; i < sizes.length; i++){
+      var size = sizes[i];
+      if(tried[size]) continue;
+      tried[size] = true;
+      var scale = size / maxSide;
+      var w = Math.max(1, Math.round(natW * scale));
+      var h = Math.max(1, Math.round(natH * scale));
+      canvas.width = w;
+      canvas.height = h;
+      ctx.drawImage(img, 0, 0, w, h);
+      var imageData = ctx.getImageData(0, 0, w, h);
+      var code = decode(imageData, "attemptBoth");
+      if(code && code.data) return code;
+    }
+    return null;
+  }
+
   function handleFile(file){
     clearStatus();
     hideResult();
-    if(!file.type.startsWith('image/')){
-      showStatus("Please choose an image file.");
+
+    if(typeof window.jsQR !== 'function'){
+      showStatus("The scanner library failed to load. Check your connection and reload the page.");
       return;
     }
-    var reader = new FileReader();
-    reader.onload = function(e){
-      var img = new Image();
-      img.onload = function(){
-        previewImg.src = e.target.result;
-        previewImg.style.display = 'block';
-        canvas.width = img.width;
-        canvas.height = img.height;
-        ctx.drawImage(img, 0, 0, img.width, img.height);
-        var imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        var code = window.jsQR(imageData.data, imageData.width, imageData.height);
-        if(code && code.data){
-          showResult(code.data);
-        } else {
-          showStatus("No QR code found in this image. Try a clearer photo.");
-        }
-      };
-      img.src = e.target.result;
+    if(!file.type || file.type.indexOf('image/') !== 0){
+      showStatus("Please choose an image file.");
+      fileInput.value = "";
+      return;
+    }
+
+    if(previewUrl){ URL.revokeObjectURL(previewUrl); }
+    previewUrl = URL.createObjectURL(file);
+
+    var img = new Image();
+    img.onload = function(){
+      previewImg.src = previewUrl;
+      previewImg.style.display = 'block';
+      var code = null;
+      try {
+        code = decodeImage(img);
+      } catch(e) {
+        showStatus("This image is too large to process. Try a smaller photo or screenshot.");
+        fileInput.value = "";
+        return;
+      }
+      if(code && code.data){
+        showResult(code.data);
+      } else {
+        showStatus("No QR code found in this image. Try a clearer, closer photo.");
+      }
+      fileInput.value = "";   // allows choosing the same file again
     };
-    reader.readAsDataURL(file);
+    img.onerror = function(){
+      showStatus("Couldn't read this image. Please try a different file.");
+      fileInput.value = "";
+    };
+    img.src = previewUrl;
+  }
+
+  /* ---------- result actions ---------- */
+  function fallbackCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch(e) {}
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copied(){
+    copyBtn.textContent = "Copied!";
+    setTimeout(function(){ copyBtn.textContent = "Copy"; }, 1500);
   }
 
   copyBtn.addEventListener('click', function(){
-    if(!resultText.textContent) return;
-    navigator.clipboard.writeText(resultText.textContent).then(function(){
-      copyBtn.textContent = "Copied!";
-      setTimeout(function(){ copyBtn.textContent = "Copy"; }, 1500);
-    }).catch(function(){
+    var text = resultText.textContent;
+    if(!text) return;
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(copied).catch(function(){
+        if(fallbackCopy(text)) copied();
+        else showStatus("Couldn't copy automatically - please copy the text manually.");
+      });
+    } else if(fallbackCopy(text)){
+      copied();
+    } else {
       showStatus("Couldn't copy automatically - please copy the text manually.");
-    });
+    }
   });
 
   scanAgainBtn.addEventListener('click', function(){
     hideResult();
     clearStatus();
-    previewImg.style.display = 'none';
-    fileInput.value = "";
-    if(tabCamera.classList.contains('active')){
+    if(mode === 'camera'){
       startCamera();
+    } else {
+      clearPreview();
+      fileInput.click();
     }
   });
+
+  /* ---------- init ---------- */
+  switchTab('camera');
 
 })();
 </script>
